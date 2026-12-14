@@ -1,51 +1,37 @@
 # DQN CartPole
 
-Deep Q-Learning for the CartPole balancing task, implemented twice:
+**A reinforcement learning agent that teaches itself to balance a pole on a moving cart.**
 
-| Implementation | Network / training | Environment | Status |
-|---|---|---|---|
-| `implementations/numpy` | written from scratch (backprop + Adam) | own re-implementation of CartPole-v1 physics | tested |
-| `implementations/keras` | Keras / TensorFlow | Gymnasium `CartPole-v1` | syntax-checked only, not run yet |
+In CartPole, a pole is hinged on top of a cart. At every step the agent can only push the cart left or right, and it has to keep the pole from falling. Nobody tells it how: it starts by acting randomly and learns from trial and error using **Deep Q-Learning (DQN)**, where a small neural network estimates how much future reward each action will bring.
 
-## Run
+The main version is written in **NumPy only** (network, backpropagation, Adam and the CartPole physics). After training, it scored the maximum **500/500 in all 100 test episodes**.
 
-Run from the repository root, inside a virtual environment:
+![learning curve](implementations/numpy/learning_curve.png)
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-NumPy version:
+## Quick start
 
 ```bash
+git clone https://github.com/sparkj365-create/dqn-cartpole.git
+cd dqn-cartpole
 pip install -r requirements/numpy.txt
 python implementations/numpy/dqn_numpy.py
 ```
 
-It prints the training progress and saves `learning_curve.png` next to the script.
+## Implementations
 
-Keras version (TensorFlow may not yet support the newest Python release):
+| Folder | What it uses | Status |
+|---|---|---|
+| `implementations/numpy` | NumPy, own CartPole-v1 physics | tested |
+| `implementations/keras` | TensorFlow/Keras, Gymnasium | not run yet |
 
-```bash
-pip install -r requirements/keras.txt
-python implementations/keras/dqn_keras.py
-```
+To try the Keras version: `pip install -r requirements/keras.txt`, then `python implementations/keras/dqn_keras.py`.
 
-## Method
+## How it works
 
-- Experience replay (10,000 transitions, batch size 64)
-- ε-greedy exploration, decaying from 1.0 to 0.01 over 300 episodes
-- Target network, synced every 250 training steps
-- Double DQN targets: `y = r + γ · Q_target(s', argmax_a Q_online(s', a))`, γ = 0.99
-- No bootstrapping when the pole falls (terminated); bootstrapping is kept on time-limit truncation
-- Huber loss, Adam with learning rate 5e-4
-- Best weights (by greedy evaluation) are restored at the end
+1. The network reads 4 numbers (cart position and velocity, pole angle and angular velocity) and outputs a Q-value for each of the 2 actions.
+2. The agent explores with an ε-greedy policy (ε decays from 1.0 to 0.01).
+3. Experiences go into a replay buffer, and training uses random batches from it.
+4. A separate target network and Double DQN keep the learning targets stable.
+5. The best weights seen during training are kept for testing.
 
-## Result (NumPy version, seed 42)
-
-Average reward of **500 / 500** over 100 greedy test episodes. Results depend on the seed and library versions.
-
-## Learning curve
-
-![learning curve](implementations/numpy/learning_curve.png)
+Settings: γ = 0.99, learning rate 5e-4, batch size 64, Huber loss, target sync every 250 training steps. Results depend on the random seed and library versions.
