@@ -45,3 +45,7 @@ python implementations/keras/dqn_keras.py
 ## Result (NumPy version, seed 42)
 
 Average reward of **500 / 500** over 100 greedy test episodes. Results depend on the seed and library versions.
+
+## Learning curve
+
+![learning curve](implementations/numpy/learning_curve.png)
